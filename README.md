@@ -1,10 +1,10 @@
 # Pixel Classes
 
-**A Django backend for sharing course material, question papers, answers, and conversations.**
+**Course material, question papers, answers, and conversations in one Django API.**
 
-Pixel Classes combines an academic resource catalog with social and real-time features. Its API manages courses, subjects, question PDFs, answer PDFs, user accounts, profiles, follows, and direct messages. This repository is the backend; a separate frontend has not been verified.
+Pixel Classes combines an academic resource catalog with account, community, and real-time messaging features. The API manages courses, subjects, question and answer PDFs, profiles, follows, and direct messages.
 
-## What the source implements
+## Features
 
 | Area | Implementation |
 | --- | --- |
@@ -33,7 +33,7 @@ The `home` app owns courses, subjects, question PDFs, and answers. The `user` ap
 
 ## API surface
 
-The root router includes `/api/user/`, `/api/home/`, `/api/Profile/`, `/api/chatting/`, `/api/core/`, `/api/me/`, and `/api/ws-token/`. Verified examples from the route files include:
+The root router includes `/api/user/`, `/api/home/`, `/api/Profile/`, `/api/chatting/`, `/api/core/`, `/api/me/`, and `/api/ws-token/`. Selected endpoints:
 
 | Method | Route | Purpose |
 | --- | --- | --- |
@@ -48,7 +48,7 @@ The root router includes `/api/user/`, `/api/home/`, `/api/Profile/`, `/api/chat
 | WebSocket | `ws/message-inbox/` | Message inbox. |
 | WebSocket | `ws/notifications/` | Notifications. |
 
-The URL configuration establishes these paths. Request schemas and permission rules should be read from the views before writing a client.
+Authentication and request payloads are defined in the corresponding views and serializers.
 
 ## Data relationships
 
@@ -61,13 +61,14 @@ erDiagram
     User ||--o{ Message : receives
     User ||--o{ profile : owns
     User ||--o| Follow : has
+    Follow }o--o{ Follow : follows
 ```
 
 ## Stack and setup
 
-The declared dependencies include Django, Django REST Framework, Simple JWT, Channels, Daphne, Celery with Redis, PostgreSQL and MySQL drivers, Google authentication libraries, and Vercel Blob. `render.yml` declares a Render Docker web service. Dependencies in `requirements.txt` are currently unpinned, so a successful install on a particular Python version still needs verification.
+Dependencies include Django, Django REST Framework, Simple JWT, Channels, Daphne, Celery with Redis, PostgreSQL and MySQL drivers, Google authentication libraries, and Vercel Blob. `render.yml` declares a Render Docker web service. `requirements.txt` is unpinned, so test package versions together before deploying.
 
-For a compatible Python interpreter, the intended local flow is:
+With a compatible Python interpreter:
 
 ```bash
 python -m venv .venv
@@ -76,8 +77,8 @@ python -m pip install -r requirements.txt
 python manage.py check
 ```
 
-Copy `.env.example` to an ignored `.env`, then set up an isolated local database and development Redis service before starting workers or applying migrations. The saved Pixel Classes configuration has external database and broker URLs; it was not copied into the checkout or used for tests. Use development values and never commit real credentials. Exact required versus optional provider variables depend on the feature being exercised.
+Copy `.env.example` to an ignored `.env`, then set up an isolated local database and development Redis service before starting workers or applying migrations. Use development values and never commit real credentials. Provider variables are needed only for features that use those services.
 
 ## Deployment and limitations
 
-The repository declares a Render Docker service. Its current Channels setting uses `InMemoryChannelLayer`, which confines messages to one process; a shared channel backend is needed for multi-process or multi-instance delivery. The repository also contains a tracked debug log and generated files, which should be reviewed before cleanup. No live demo URL is verified for this backend.
+The repository declares a Render Docker service. Its current Channels setting uses `InMemoryChannelLayer`, which confines messages to one process; a shared channel backend is needed for multi-process or multi-instance delivery. Debug output and generated Python files are excluded from the current source tree. A working public demo URL and genuine screenshots still need verification.

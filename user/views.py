@@ -7,7 +7,6 @@ from rest_framework import status
 from .serializers import LoginSerializer, RegisterSerializer, OTPSerializer, PasswordResetSerializer, ManualRegisterSerializer
 from rest_framework_simplejwt.tokens import RefreshToken
 from django.urls import reverse
-from django.conf.global_settings import EMAIL_HOST_USER
 from django.contrib.auth.models import User
 from django.views.decorators.csrf import csrf_exempt
 from django.utils.decorators import method_decorator
@@ -19,7 +18,6 @@ from django.core.cache import cache
 import logging
 from datetime import timedelta
 from django.shortcuts import HttpResponseRedirect
-from django.http import HttpResponse
 import urllib
 from .models import PasswordResetToken
 from django.utils.timezone import now
@@ -634,47 +632,3 @@ class LogoutView(APIView):
         except Exception as e:
             logger.exception("Error during logout.")
             return Response({"error": "Internal server error"}, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
-
-
-# sanding cute email to nusarat
-from django.core.mail import send_mail
-from django.template.loader import render_to_string
-
-
-@method_decorator(never_cache, name="dispatch")
-class SendCuteEmail(APIView):
-    permission_classes = [AllowAny]
-    def get(self, request):
-        try:
-            subject = "Sorry Nushu ❤️"
-            recipient_email = ["mitsuhamitsuha123@gmail.com"]
-            message = render_to_string('Signup/mitsuha.html')
-
-            try:
-                send_mail(
-                    subject,
-                    "",
-                    EMAIL_HOST_USER,
-                    [recipient_email[0]],
-                    html_message=message
-                )
-            except Exception as e:
-                return Response({"error": f"Email sending failed: {str(e)}"}, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
-
-            gmail_web_url = f"https://mail.google.com/mail/#inbox"
-
-            html_response = f"""
-            <html>
-                <body>
-                    <script>
-                        window.location.href = "{gmail_web_url}";
-                    </script>
-                    <p>If you are not redirected, <a href="{gmail_web_url}">click here</a>.</p>
-                </body>
-            </html>
-            """
-
-            return HttpResponse(html_response)
-
-        except Exception as e:
-            return Response({"error": f"Internal Server Error: {str(e)}"}, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
