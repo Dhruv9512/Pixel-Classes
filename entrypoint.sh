@@ -1,14 +1,11 @@
 #!/bin/bash
 set -e  # Exit immediately if a command exits with a non-zero status
 
-# ✅ Wait for the database to become available
-echo "Waiting for database to be ready..."
-# Use the correct manage.py path if your project structure is different
-while ! python manage.py showmigrations &>/dev/null; do
-    echo "Database not ready, waiting..."
-    sleep 2
-done
-echo "Database is ready."
+echo "Checking Django configuration..."
+python manage.py check
+
+echo "Checking database migration status..."
+python manage.py showmigrations
 
 # ✅ Apply database migrations
 echo "Applying database migrations..."
@@ -26,6 +23,6 @@ celery -A Pixel worker \
   --max-tasks-per-child=5 \
   --max-memory-per-child=100000 &
 
-# ✅ Start Daphne (ASGI Server) in the foreground
+# Start Daphne on the port provided by the host.
 echo "Starting Daphne (ASGI - WebSocket + HTTP)..."
-exec daphne -b 0.0.0.0 -p 8000 Pixel.asgi:application
+exec daphne -b 0.0.0.0 -p "${PORT:-8000}" Pixel.asgi:application
