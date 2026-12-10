@@ -10,7 +10,7 @@ python-decouple
 python-dotenv
 whitenoise
 psycopg2-binary
-vercel-blob
+vercel-blob==0.4.2
 celery[redis]
 redis
 google-auth
