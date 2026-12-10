@@ -292,7 +292,6 @@ class LoginView(APIView):
     def post(self, request):
         """Authenticate and login user, send verification email."""
         try:
-            logger.debug(f"Login attempt for data: {request.data}")
             serializer = LoginSerializer(data=request.data)
 
             if not serializer.is_valid():
@@ -346,9 +345,6 @@ class RegisterView(APIView):
     def post(self, request):
         """Register a new user and send OTP verification email."""
         try:
-            # Clean up non-verified inactive users (unchanged).
-            User.objects.filter(is_active=False, last_login__isnull=True).delete()
-
             email = request.data.get('email')
             username = request.data.get('username')
             profile_pic = request.data.get('profile_pic', "https://mphkxojdifbgafp1.public.blob.vercel-storage.com/Profile/p.webp")

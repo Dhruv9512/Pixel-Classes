@@ -13,6 +13,7 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 SECRET_KEY = config("SECRET_KEY", default="django-insecure-development-key")
 DEBUG = config("DEBUG", default=False, cast=bool)
 COOKIE_SECURE = not DEBUG
+EXPIRY_CLEANUP_TOKEN = os.getenv("EXPIRY_CLEANUP_TOKEN", "")
 
 ALLOWED_HOSTS = config(
     "ALLOWED_HOSTS",

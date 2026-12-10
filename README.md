@@ -50,6 +50,19 @@ The root router includes `/api/user/`, `/api/home/`, `/api/Profile/`, `/api/chat
 
 Authentication and request payloads are defined in the corresponding views and serializers.
 
+For a synthetic account in an isolated local environment, `POST /api/user/register/` accepts:
+
+```json
+{
+  "username": "demo_student",
+  "email": "demo@example.invalid",
+  "password": "<unique-test-password>",
+  "course": "B.C.A"
+}
+```
+
+Registration creates an inactive user and queues an OTP email. `POST /api/user/verify-otp/` then accepts `{"username":"demo_student","otp":"<six-digit-code>"}`; successful verification sets authentication cookies. `GET /api/home/courses/` requires that authenticated cookie. Email and Celery configuration are therefore needed to exercise the full flow locally.
+
 ## Data relationships
 
 ```mermaid
@@ -75,9 +88,22 @@ python -m venv .venv
 source .venv/bin/activate
 python -m pip install -r requirements.txt
 python manage.py check
+python manage.py test core
 ```
 
+The `core` tests cover rejection of cleanup requests without a configured maintenance token. Run them with an isolated test database and Django dependencies installed.
+
 Copy `.env.example` to an ignored `.env`, then set up an isolated local database and development Redis service before starting workers or applying migrations. Use development values and never commit real credentials. Provider variables are needed only for features that use those services.
+
+| Variables | Purpose |
+| --- | --- |
+| `SECRET_KEY`, `DATABASE_URL` | Django signing and isolated local database. |
+| `CELERY_BROKER_URL` | Development Redis broker. |
+| `ALLOWED_HOSTS`, `CORS_ALLOWED_ORIGINS`, `CSRF_TRUSTED_ORIGINS` | Local host and frontend origin allowlists. |
+| `EXPIRY_CLEANUP_TOKEN` | Optional secret for the maintenance endpoint; blank disables the endpoint. |
+| `BLOB_READ_WRITE_TOKEN`, `BREVO_API_KEY`, `GOOGLE_*_CLIENT_ID` | Optional upload, email, and Google authentication integrations. |
+
+The optional `/api/core/expiry-cleanup/` maintenance endpoint requires the `X-Cleanup-Token` header to match `EXPIRY_CLEANUP_TOKEN`. Leave it disabled when no scheduler uses it. If a scheduler calls this endpoint, configure a unique token in the service and the scheduler's secret store; the token must never appear in a URL or repository file.
 
 ## Deployment and limitations
 

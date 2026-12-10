@@ -3,6 +3,7 @@ services:
     type: web
     runtime: docker
     repo: https://github.com/Dhruv9512/Pixel-Classes
+    dockerfilePath: ./Docker
     plan: free
     region: oregon
     env: docker
