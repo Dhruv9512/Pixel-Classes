@@ -79,7 +79,8 @@ erDiagram
 
 ## Stack and setup
 
-Dependencies include Django, Django REST Framework, Simple JWT, Channels, Daphne, Celery with Redis, PostgreSQL and MySQL drivers, Google authentication libraries, and Vercel Blob. `render.yml` declares a Render Docker web service. `requirements.txt` is unpinned, so test package versions together before deploying.
+Dependencies include Django, Django REST Framework, Simple JWT, Channels, Daphne, Celery with Redis, PostgreSQL and MySQL drivers, Google authentication libraries, and Vercel Blob. `render.yml` declares a Render Docker web service. Most requirements remain unpinned, so test package versions together before deploying.
+
 `vercel-blob` is pinned to 0.4.2 because the application imports the `vercel_blob` module; newer releases use the different `vercel.blob` API.
 
 With a compatible Python interpreter:
